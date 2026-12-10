@@ -1,11 +1,16 @@
 import { PGlite } from "@electric-sql/pglite";
 import { describe, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/pglite";
-import { Value } from "@sinclair/typebox/value";
+import { Type } from "typebox";
+import { Value } from "typebox/value";
 import {
   createDrizzleOutcomeStore,
   OutcomeArtifactInsertSchema,
+  OutcomeArtifactSelectSchema,
   OutcomeEventInsertSchema,
+  OutcomeEventSelectSchema,
+  outcomeArtifacts,
+  outcomeEvents,
 } from "../src/drizzle";
 
 const createTestStore = async () => {
@@ -29,7 +34,10 @@ const createTestStore = async () => {
     );
   `);
 
-  return createDrizzleOutcomeStore({ db: drizzle({ client }) });
+  return {
+    client,
+    store: createDrizzleOutcomeStore({ db: drizzle({ client }) }),
+  };
 };
 
 describe("createDrizzleOutcomeStore", () => {
@@ -52,8 +60,48 @@ describe("createDrizzleOutcomeStore", () => {
     ).toBe(true);
   });
 
+  test("exports typebox 1.x schemas that validate real rows", async () => {
+    expect(Type.IsObject(OutcomeArtifactInsertSchema)).toBe(true);
+    expect(Type.IsObject(OutcomeArtifactSelectSchema)).toBe(true);
+    expect(Type.IsObject(OutcomeEventInsertSchema)).toBe(true);
+    expect(Type.IsObject(OutcomeEventSelectSchema)).toBe(true);
+
+    const { client, store } = await createTestStore();
+    await store.recordArtifact({
+      at: new Date("2026-01-01T00:00:00.000Z"),
+      features: { cta: "start" },
+      id: "page-1",
+      kind: "landing_page",
+      ownerId: "owner-a",
+    });
+    await store.recordOutcome({
+      artifactId: "page-1",
+      outcome: "conversion",
+      ownerId: "owner-a",
+    });
+    const db = drizzle({ client });
+    const [artifactRow] = await db.select().from(outcomeArtifacts);
+    const [eventRow] = await db.select().from(outcomeEvents);
+    expect(Value.Check(OutcomeArtifactSelectSchema, artifactRow)).toBe(true);
+    expect(Value.Check(OutcomeEventSelectSchema, eventRow)).toBe(true);
+  });
+
+  test("stores features as a jsonb object, not a double-encoded string", async () => {
+    const { client, store } = await createTestStore();
+    await store.recordArtifact({
+      features: { cta: "start" },
+      id: "page-1",
+      kind: "landing_page",
+      ownerId: "owner-a",
+    });
+    const result = await client.query<{ type: string }>(
+      "select jsonb_typeof(features) as type from outcome_artifacts",
+    );
+    expect(result.rows).toEqual([{ type: "object" }]);
+  });
+
   test("persists typed features and fences outcome writes by owner", async () => {
-    const store = await createTestStore();
+    const { store } = await createTestStore();
     await store.recordArtifact({
       at: new Date("2026-01-01T00:00:00.000Z"),
       features: { cta: "start" },

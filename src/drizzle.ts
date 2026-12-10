@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 import type { OutcomeStore, ArtifactWithOutcomes } from "./store";
 import type { OutcomeFeatures } from "./vocabulary";
-import { createInsertSchema, createSelectSchema } from "drizzle-typebox";
+import { createInsertSchema, createSelectSchema } from "drizzle-orm/typebox";
 
 const portableJsonb = customType<{ data: unknown; driverData: unknown }>({
   dataType: () => "jsonb",
