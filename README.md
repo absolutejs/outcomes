@@ -30,48 +30,48 @@ features, and an ordered list of outcome events — and the package derives:
 
 ```ts
 import {
-	computeOutcomeStats,
-	defineOutcomeVocabulary,
-	renderEvidence
-} from '@absolutejs/outcomes';
+  computeOutcomeStats,
+  defineOutcomeVocabulary,
+  renderEvidence,
+} from "@absolutejs/outcomes";
 
 const vocabulary = defineOutcomeVocabulary({
-	artifacts: {
-		outreach_email: {
-			label: 'Outreach email',
-			features: {
-				subjectWords: {
-					type: 'number',
-					buckets: [
-						{ label: 'short', max: 7 },
-						{ label: 'medium', max: 12 }
-					],
-					overflowLabel: 'long'
-				},
-				mode: { type: 'string', values: ['outreach', 'followup'] },
-				hasQuestion: { type: 'boolean' }
-			}
-		}
-	},
-	outcomes: ['opened', 'replied', 'meeting_scheduled']
+  artifacts: {
+    outreach_email: {
+      label: "Outreach email",
+      features: {
+        subjectWords: {
+          type: "number",
+          buckets: [
+            { label: "short", max: 7 },
+            { label: "medium", max: 12 },
+          ],
+          overflowLabel: "long",
+        },
+        mode: { type: "string", values: ["outreach", "followup"] },
+        hasQuestion: { type: "boolean" },
+      },
+    },
+  },
+  outcomes: ["opened", "replied", "meeting_scheduled"],
 });
 
 // At production time: store.recordArtifact({ id: sendId, ownerId, kind, features })
 // From your signal hooks: store.recordOutcome({ artifactId: sendId, outcome: "replied", ownerId })
 
 const rows = await store.listArtifactsWithOutcomes(
-	ownerId,
-	'outreach_email',
-	since
+  ownerId,
+  "outreach_email",
+  since,
 );
-const stats = computeOutcomeStats(vocabulary, 'outreach_email', rows, {
-	minSample: 10
+const stats = computeOutcomeStats(vocabulary, "outreach_email", rows, {
+  minSample: 10,
 });
 if (stats.ready) {
-	const memo = await yourAiCall(
-		`Distill what works:\n${renderEvidence(stats)}`
-	);
-	// …feed `memo` into every future draft; show `stats` in your UI.
+  const memo = await yourAiCall(
+    `Distill what works:\n${renderEvidence(stats)}`,
+  );
+  // …feed `memo` into every future draft; show `stats` in your UI.
 }
 ```
 
@@ -87,9 +87,9 @@ Neon-backed database, and never creates schema at application runtime:
 
 ```ts
 import {
-	createDrizzleOutcomeStore,
-	outcomesDrizzleSchema
-} from '@absolutejs/outcomes/drizzle';
+  createDrizzleOutcomeStore,
+  outcomesDrizzleSchema,
+} from "@absolutejs/outcomes/drizzle";
 
 const store = createDrizzleOutcomeStore({ db });
 ```
@@ -110,3 +110,12 @@ Business Source License 1.1 — free for your own products and internal use;
 you may not offer it as a competing hosted experimentation/analytics/
 optimization service. Converts to Apache 2.0 on July 8, 2030. See
 [LICENSE](./LICENSE).
+
+## Check persistence
+
+Run `absolute doctor --outcomes --production` or
+`bunx @absolutejs/doctor --outcomes --production` with Doctor 0.16.
+Review calls to the memory store before deploying. Its contents disappear
+on restart and are local to each process. For Drizzle, supply a PostgreSQL
+database as `db` and include `outcomesDrizzleSchema` in your migrations.
+Doctor checks the peer version and arguments without opening the database.

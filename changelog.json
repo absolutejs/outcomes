@@ -5,6 +5,16 @@
 		{
 			"changes": [
 				{
+					"kind": "changed",
+					"summary": "Declare memory and Drizzle stores with migration guidance for Doctor."
+				}
+			],
+			"date": "2026-12-16",
+			"version": "0.4.1"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Rebuilt on drizzle-orm 1.0.0-rc.6 so projects on rc.6 typecheck against the exported tables; audited the source against the rc.5 and rc.6 breaking changes (no other code changes needed) and added tests that the tables are PgTables, the schemas are typebox 1.x and validate real rows, and features are stored as a jsonb object"
 				},

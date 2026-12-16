@@ -40,9 +40,29 @@
     "prepublishOnly": "bun run check:package"
   },
   "types": "./dist/src/index.d.ts",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "absolutejs": {
-    "manifestContract": 2
+    "manifestContract": 2,
+    "doctorWiring": {
+      "contract": 1,
+      "self": [
+        {
+          "path": ".",
+          "name": "createMemoryOutcomeStore",
+          "slot": "store",
+          "ephemeral": true
+        },
+        {
+          "path": "./drizzle",
+          "name": "createDrizzleOutcomeStore",
+          "slot": "store",
+          "clients": [
+            "db"
+          ],
+          "migrationExport": "outcomesDrizzleSchema"
+        }
+      ]
+    }
   },
   "exports": {
     ".": {
