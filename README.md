@@ -119,3 +119,23 @@ Review calls to the memory store before deploying. Its contents disappear
 on restart and are local to each process. For Drizzle, supply a PostgreSQL
 database as `db` and include `outcomesDrizzleSchema` in your migrations.
 Doctor checks the peer version and arguments without opening the database.
+
+## Health
+
+`@absolutejs/outcomes/health` has a check for `@absolutejs/health`.
+`createDrizzleOutcomeStore` records its own calls; wrap any other store with
+`watchOutcomeStore`.
+
+```ts
+import { createHealthChecker } from "@absolutejs/health";
+import { createOutcomesHealthChecks } from "@absolutejs/outcomes/health";
+
+const checker = createHealthChecker({ checks: createOutcomesHealthChecks() });
+```
+
+`outcomes_store` warns when a store call fails, and fails after 3 in a row,
+half of at least 5, or at once when the tables are missing or the store
+refuses its credentials. Generation keeps working either way; what fails is
+the record the "what works" memo is built from. A repeated artifact or
+outcome is ignored, not a failure. Messages name operations and outcome kinds
+only: never an owner, artifact or feature.

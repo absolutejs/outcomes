@@ -1,3 +1,4 @@
+import { watchOutcomesCalls } from "./healthLog";
 import { and, asc, eq, gte } from "drizzle-orm";
 import {
   bigserial,
@@ -98,7 +99,12 @@ const rowsToArtifacts = (
   return [...byId.values()];
 };
 
-export const createDrizzleOutcomeStore = <DB extends AnyPgDatabase>({
+/** Records its own calls for `outcomes_store` in `@absolutejs/outcomes/health`. */
+export const createDrizzleOutcomeStore = <DB extends AnyPgDatabase>(
+  options: CreateDrizzleOutcomeStoreOptions<DB>,
+): OutcomeStore => watchOutcomesCalls("store", drizzleOutcomeStore(options));
+
+const drizzleOutcomeStore = <DB extends AnyPgDatabase>({
   db,
 }: CreateDrizzleOutcomeStoreOptions<DB>): OutcomeStore => {
   const list = async (kind: string, since: Date, ownerId?: string) => {

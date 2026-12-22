@@ -7,7 +7,8 @@
     "@types/bun": "latest",
     "drizzle-orm": "1.0.0-rc.6",
     "prettier": "3.5.3",
-    "typescript": "5.8.3"
+    "typescript": "5.8.3",
+    "@absolutejs/health": "0.7.0"
   },
   "license": "BUSL-1.1",
   "publishConfig": {
@@ -31,7 +32,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "rm -rf dist && bun build src/index.ts src/drizzle.ts src/manifest.ts --outdir dist --root ./src --target=bun --external drizzle-orm --external 'drizzle-orm/*' --external typebox --external 'typebox/*' && tsc --emitDeclarationOnly --project tsconfig.json && absolute-manifest emit",
+    "build": "rm -rf dist && bun build src/index.ts src/drizzle.ts src/health.ts src/manifest.ts --outdir dist --root ./src --target=bun --external drizzle-orm --external 'drizzle-orm/*' --external typebox --external 'typebox/*' && tsc --emitDeclarationOnly --project tsconfig.json && absolute-manifest emit",
     "format": "prettier --write \"./**/*.{ts,json,md}\"",
     "release": "bun run format && bun run test && bun run build && bun publish",
     "test": "bun test",
@@ -40,7 +41,7 @@
     "prepublishOnly": "bun run check:package"
   },
   "types": "./dist/src/index.d.ts",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "absolutejs": {
     "manifestContract": 2,
     "doctorWiring": {
@@ -75,6 +76,11 @@
       "import": "./dist/drizzle.js",
       "default": "./dist/drizzle.js"
     },
+    "./health": {
+      "types": "./dist/src/health.d.ts",
+      "import": "./dist/health.js",
+      "default": "./dist/health.js"
+    },
     "./manifest": {
       "types": "./dist/src/manifest.d.ts",
       "import": "./dist/manifest.js",
@@ -87,10 +93,14 @@
     "typebox": "^1.3.16"
   },
   "peerDependencies": {
-    "drizzle-orm": ">=1.0.0-rc.6 <2"
+    "drizzle-orm": ">=1.0.0-rc.6 <2",
+    "@absolutejs/health": ">=0.6.0 <0.8.0"
   },
   "peerDependenciesMeta": {
     "drizzle-orm": {
+      "optional": true
+    },
+    "@absolutejs/health": {
       "optional": true
     }
   }
