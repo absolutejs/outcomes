@@ -5,6 +5,19 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Review outcomes vocabulary, store integrations, sample and lift settings, evidence and health configuration in Doctor.",
+					"symbols": [
+						"computeOutcomeStats"
+					]
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.5.3"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Snapshot memory ledger inputs and query results, count duplicate outcome names once and retain arbitrary feature, bucket and variant labels.",
 					"symbols": [
