@@ -6,6 +6,16 @@
 			"changes": [
 				{
 					"kind": "added",
+					"summary": "Ship offline outcomes diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.5.1"
+		},
+		{
+			"changes": [
+				{
+					"kind": "added",
 					"summary": "New @absolutejs/outcomes/health: outcomes_store judges the outcome store's calls (a missing table or refused credentials fail at once). createDrizzleOutcomeStore records its own calls; watchOutcomeStore wraps any other store. @absolutejs/health is an optional peer.",
 					"symbols": [
 						"createDrizzleOutcomeStore"
