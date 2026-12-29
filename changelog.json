@@ -5,6 +5,19 @@
 		{
 			"changes": [
 				{
+					"kind": "fixed",
+					"summary": "Snapshot memory ledger inputs and query results, count duplicate outcome names once and retain arbitrary feature, bucket and variant labels.",
+					"symbols": [
+						"computeOutcomeStats"
+					]
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.5.2"
+		},
+		{
+			"changes": [
+				{
 					"kind": "added",
 					"summary": "Ship offline outcomes diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
 				}
