@@ -74,6 +74,23 @@ const finalizeRates = (rates: OutcomeRates) => {
   }
 };
 
+// Keep ordinary JSON objects while treating open labels as own data keys.
+const group = <T>(
+  record: Record<string, T>,
+  key: string,
+  create: () => T,
+): T => {
+  if (Object.hasOwn(record, key)) return record[key]!;
+  const value = create();
+  Object.defineProperty(record, key, {
+    value,
+    writable: true,
+    configurable: true,
+    enumerable: true,
+  });
+  return value;
+};
+
 export const computeOutcomeStats = <
   TKind extends string,
   TOutcome extends string,
@@ -83,7 +100,7 @@ export const computeOutcomeStats = <
   artifacts: ArtifactWithOutcomes[],
   options: { minSample: number },
 ): OutcomeStats => {
-  const { outcomes } = vocabulary;
+  const outcomes = [...new Set(vocabulary.outcomes)];
   const overall = emptyRates(outcomes);
   const byFeature: Record<string, Record<string, OutcomeRates>> = {};
   const byVariant: Record<string, OutcomeRates> = {};
@@ -94,12 +111,18 @@ export const computeOutcomeStats = <
     for (const [feature, spec] of Object.entries(definition.features)) {
       const bucket = bucketFeatureValue(spec, artifact.features[feature]);
       if (bucket === null) continue;
-      const buckets = (byFeature[feature] ??= {});
-      const rates = (buckets[bucket] ??= emptyRates(outcomes));
+      const buckets = group<Record<string, OutcomeRates>>(
+        byFeature,
+        feature,
+        () => ({}),
+      );
+      const rates = group(buckets, bucket, () => emptyRates(outcomes));
       addToRates(rates, artifact, outcomes);
     }
     if (artifact.variant) {
-      const rates = (byVariant[artifact.variant] ??= emptyRates(outcomes));
+      const rates = group(byVariant, artifact.variant, () =>
+        emptyRates(outcomes),
+      );
       addToRates(rates, artifact, outcomes);
     }
   }

@@ -63,8 +63,8 @@ export const createMemoryOutcomeStore = (): OutcomeStore & {
   const events: { artifactId: string; outcome: string; at: Date }[] = [];
 
   const join = (artifact: MemoryArtifact) => ({
-    at: artifact.at,
-    features: artifact.features,
+    at: new Date(artifact.at),
+    features: { ...artifact.features },
     id: artifact.id,
     outcomes: [
       ...new Set(
@@ -98,7 +98,11 @@ export const createMemoryOutcomeStore = (): OutcomeStore & {
       ),
     recordArtifact: (input) => {
       if (!artifacts.some((artifact) => artifact.id === input.id))
-        artifacts.push({ ...input, at: input.at ?? new Date() });
+        artifacts.push({
+          ...input,
+          features: { ...input.features },
+          at: input.at ? new Date(input.at) : new Date(),
+        });
 
       return Promise.resolve();
     },
@@ -116,7 +120,7 @@ export const createMemoryOutcomeStore = (): OutcomeStore & {
       if (exists && !duplicate) {
         events.push({
           artifactId: input.artifactId,
-          at: input.at ?? new Date(),
+          at: input.at ? new Date(input.at) : new Date(),
           outcome: input.outcome,
         });
       }

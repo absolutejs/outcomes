@@ -42,7 +42,7 @@
     "prepublishOnly": "bun run check:package"
   },
   "types": "./dist/src/index.d.ts",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "absolutejs": {
     "manifestContract": 2,
     "doctorWiring": {
